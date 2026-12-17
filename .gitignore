@@ -1,0 +1,30 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# local tools and editors
+.claude/
+.vscode/
+.idea/
+*.log
+
+.DS_Store

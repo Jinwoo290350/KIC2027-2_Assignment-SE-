@@ -1,0 +1,115 @@
+# DCA Planner
+
+Plan a Dollar-Cost Averaging investment, see how it compounds year by year, and save plans to compare later.
+
+![DCA Planner](docs/screenshots/desktop.png)
+
+## Run locally
+
+Requirements: Python 3.11+ and Node.js 22.12+ (or 20.19+). No `.env` file, account or database server is needed.
+
+**1. Backend** (http://127.0.0.1:8000, interactive docs at `/docs`)
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+**2. Frontend** (http://localhost:5173), in a second terminal
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The SQLite file `backend/dca.db` is created on first start. Set `DCA_DB_PATH` to store it elsewhere.
+
+**Tests**
+
+```bash
+cd backend && python -m pytest       # calculation, API, validation, persistence
+cd frontend && npm test              # form validation
+cd frontend && npm run build         # type check + production build
+```
+
+## API
+
+| Method | Path | Purpose | Success | Errors |
+|---|---|---|---|---|
+| POST | `/api/calculate` | Calculate without saving | 200 | 400 |
+| POST | `/api/plans` | Calculate and save a named plan | 201 | 400 |
+| GET | `/api/plans` | List saved plans, newest first | 200 | |
+| GET | `/api/plans/{id}` | One plan with its yearly breakdown | 200 | 400, 404 |
+| DELETE | `/api/plans/{id}` | Delete a plan | 204 | 400, 404 |
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/calculate \
+  -H 'Content-Type: application/json' \
+  -d '{"initial_amount": 10000, "monthly_amount": 5000, "years": 10, "annual_return_pct": 8}'
+```
+
+```text
+{"total_principal": 610000.0, "total_profit": 312210.62, "total_value": 922210.62,
+ "yearly_breakdown": [{"year": 1, "principal": 70000.0, "profit": 2969.43, "value": 72969.43}, ...],
+ "range": {"low_return_pct": 6.0, "high_return_pct": 10.0, "low_values": [...], "high_values": [...]}}
+```
+
+| Field | Rule |
+|---|---|
+| `initial_amount` | optional, 0 to 100,000,000 |
+| `monthly_amount` | more than 0, up to 100,000,000 |
+| `years` | whole number, 1 to 50 |
+| `annual_return_pct` | 0 to 100 |
+| `name` (plans only) | 1 to 100 characters after trimming |
+
+Every error has the same shape: `{"error": {"message": "Invalid input", "fields": {"years": "..."}}}`.
+
+The form checks the same rules before sending (`frontend/src/validation.ts`) and shows a message under each bad field. The backend checks again and has the final say: strings such as `"100"`, booleans, `NaN`, `Infinity` and unknown fields get 400, never a crash.
+
+## Try it
+
+1. Press **คำนวณ** to calculate. The summary, chart and yearly table update.
+2. Type a plan name and press **บันทึกแผน**. It appears under **แผนที่บันทึกไว้**.
+3. Refresh the page. The plan is still there, because it is stored in SQLite.
+4. Open the plan, then press **ลบ** and **ยืนยันลบ**.
+5. Enter `-5` or leave the monthly amount empty. The form blocks it. Sending it straight to the API returns 400:
+
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/calculate \
+  -H 'Content-Type: application/json' \
+  -d '{"monthly_amount": -5, "years": 10, "annual_return_pct": 8}'
+```
+
+## How the return is calculated
+
+- The annual return is treated as an effective rate: `monthly = (1 + annual)^(1/12) - 1`. With `annual / 12`, an "8%" plan would actually grow 8.3% a year.
+- Each monthly contribution is added at the end of the month, after that month's growth.
+- `range` repeats the calculation at 2 percentage points below and above the expected return (never below 0%). These are what-if cases, not a probability forecast.
+- The return is constant. Fees, tax and inflation are not included.
+
+## Tech stack and why
+
+- **FastAPI + Pydantic**: validation rules sit next to the types, and `/docs` comes for free.
+- **SQLite (standard library `sqlite3`)**: data survives restarts and reviewers have nothing to set up. One table does not need an ORM.
+- **React + TypeScript + Vite**: typed API responses, and the dev proxy avoids CORS configuration.
+- **Hand-written SVG chart**: two lines and a band with a tooltip, in one component, so there is no chart library to load or learn.
+
+```text
+backend/app/    calculator.py (maths) · schemas.py (validation) · repository.py (SQL)
+                database.py · routes.py · main.py (setup, error handling)
+frontend/src/   api.ts · validation.ts · App.tsx (state) · components/
+```
+
+Saving recalculates on the server, so totals sent by a client are never stored. Stored plans keep the result from the day they were saved.
+
+## AI usage log
+
+<!-- TODO before submitting: check every line is true for you, and replace the last one. -->
+- **Tool:** Claude, for the UI design, scaffolding, backend and frontend code, tests and this README.
+- **AI mistake, validation:** FastAPI's defaults accepted `"100"`, `true` and `Infinity`, and `NaN` crashed the error response with a 500. Fixed with strict types and a custom 400 handler, covered by tests.
+- **AI mistake, UI:** the plan-name box collapsed on phones, and extreme totals overflowed the headline. Both were found by checking screenshots.
+- **Fixed manually by me:** [WRITE WHAT YOU CHANGED YOURSELF]
