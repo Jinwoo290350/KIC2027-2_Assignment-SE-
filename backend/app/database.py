@@ -1,7 +1,7 @@
 """Database connection and schema.
 
 SQLite by default, so the app runs locally with nothing to set up.
-When DATABASE_URL is set (the deployed app on Vercel), it uses Postgres instead,
+When DATABASE_URL or POSTGRES_URL is set (the deployed app on Vercel), it uses Postgres instead,
 because a serverless function has no disk that survives between requests.
 """
 
@@ -12,6 +12,7 @@ from collections.abc import Iterator
 from contextlib import closing
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "dca.db"
 
@@ -52,8 +53,22 @@ class Db:
         self.conn.close()
 
 
+def postgres_url() -> str | None:
+    """The connection string, if one is set.
+
+    The Supabase integration on Vercel names it POSTGRES_URL and adds a "supa"
+    parameter for its own use, which psycopg rejects, so that one is dropped.
+    """
+    url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+    if not url:
+        return None
+    parts = urlsplit(url)
+    query = [(key, value) for key, value in parse_qsl(parts.query) if key != "supa"]
+    return urlunsplit(parts._replace(query=urlencode(query)))
+
+
 def connect() -> Db:
-    url = os.environ.get("DATABASE_URL")
+    url = postgres_url()
     if url:
         import psycopg  # only needed when deployed
         from psycopg.rows import dict_row
