@@ -1,20 +1,18 @@
-import sqlite3
 from dataclasses import asdict
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Response, status
 
-from . import repository
+from . import database, repository
 from .calculator import calculate_dca, calculate_range
-from .database import get_db
 from .schemas import DcaInput, DcaResultOut, PlanCreate, PlanDetail, PlanSummary
 
 router = APIRouter(prefix="/api")
 
 INPUT_NAMES = tuple(DcaInput.model_fields)
 
-Db = Annotated[sqlite3.Connection, Depends(get_db)]
-# SQLite integers are 64-bit. A larger id would raise OverflowError in the driver.
+Db = Annotated[database.Db, Depends(database.get_db)]
+# Ids are 64-bit in SQLite and Postgres. A larger id would raise OverflowError in the driver.
 PlanId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 

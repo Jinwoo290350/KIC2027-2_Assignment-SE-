@@ -1,0 +1,4 @@
+# Installed by Vercel for api/index.py. Local setup uses backend/requirements.txt.
+fastapi==0.168.1
+pydantic==2.13.5
+psycopg[binary]==3.3.10
