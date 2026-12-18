@@ -112,6 +112,30 @@ Why not SQLite in production: a serverless function has no disk that survives be
 
 To deploy your own copy: import this repository on vercel.com (preset **Other**), connect a Supabase project to it through Supabase's Vercel integration (it sets `POSTGRES_URL`), and redeploy. You can instead set `DATABASE_URL` to the **Transaction pooler** connection string yourself. The connection string is never committed.
 
+## Security
+
+No login is in scope, so anyone with the link can save, open and delete plans. Within that:
+
+| Threat | What stops it |
+|---|---|
+| Bad or forged input (`"100"`, `NaN`, negative, extra fields such as `total_value`) | strict Pydantic schemas; extra fields rejected; totals always recalculated on the server |
+| SQL injection | every value is a bound parameter; no SQL is built from input |
+| Leaking internals | errors return one fixed JSON shape, never the rejected value or a stack trace |
+| XSS | React escapes all text; the CSP allows scripts, styles, fonts and requests from this site only |
+| Clickjacking (framing the delete button) | `frame-ancestors 'none'` and `X-Frame-Options: DENY` |
+| Cross-site requests | no CORS headers, so other sites cannot call `DELETE`; a form or `text/plain` post gets 400 because the API only accepts JSON |
+| Database reached through Supabase's public Data API | RLS on, no policies, and `anon` / `authenticated` have no grants on `plans` |
+| Secrets | the connection string lives only in Vercel's environment; `.env` and `*.db` are git-ignored; nothing secret is in the frontend bundle |
+
+Headers are set in `vercel.json` (CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`); Vercel adds HSTS. `npm audit` and the OSV database report no known vulnerabilities in the pinned versions.
+
+On Supabase, after the table exists:
+
+```sql
+revoke all on table public.plans from anon, authenticated;
+revoke all on sequence public.plans_id_seq from anon, authenticated;
+```
+
 ## Tech stack and why
 
 - **FastAPI + Pydantic**: validation rules sit next to the types, and `/docs` comes for free.
