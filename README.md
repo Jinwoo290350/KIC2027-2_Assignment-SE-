@@ -101,8 +101,8 @@ The live app runs on **Vercel** (Hobby) with **Supabase** Postgres (Free). Local
 
 | Piece | Where | How |
 |---|---|---|
-| Frontend | Vercel CDN | `vercel.json` builds `frontend/` and serves `frontend/dist` |
-| API | one Vercel Python function | `/api/*` is rewritten to `api/index.py`, which imports the same FastAPI app |
+| Frontend | Vercel CDN | `vercel.json` builds `frontend/` and serves `frontend/dist`; hashed files in `/assets/` are cached for a year |
+| API | one Vercel Python function, Singapore (`sin1`) | `/api/*` is rewritten to `api/index.py`, which imports the same FastAPI app; it runs next to the database |
 | Database | Supabase Postgres, Singapore | used when `DATABASE_URL` or `POSTGRES_URL` is set; the Supabase integration for Vercel sets `POSTGRES_URL` |
 | Keep-alive | Vercel Cron, daily | calls `GET /api/plans`, because Supabase pauses a free project after about a week without database activity |
 
