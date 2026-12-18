@@ -23,11 +23,12 @@ Summary of the KIC Software Engineer round 2 brief (DCA Planner & Saver). The or
 ## Still to do
 
 - [ ] Frank: read the code and be ready to explain it (questions below)
-- [ ] Frank: fill in "Fixed manually by me" in the README's AI usage log, keep the log to 3 to 5 lines, remove the TODO comment
-- [ ] `git init`, first commit, push to a **public** GitHub repository
-- [ ] Clone into an empty folder and follow the README exactly
-- [ ] Record a 1 to 2 minute demo: calculate, save, refresh, delete, try invalid input
-- [ ] Google Drive folder with the video and the GitHub link, shared as "Anyone with the link can view", checked in an incognito window
+- [x] Frank: fill in "Fixed manually by me" in the README's AI usage log, keep the log to 3 to 5 lines, remove the TODO comment
+- [x] `git init`, first commit, push to a **public** GitHub repository
+- [x] Clone into an empty folder and follow the README exactly
+- [x] Record a 1 to 2 minute demo: calculate, save, refresh, delete, try invalid input (narrated with macOS text-to-speech)
+- [x] Google Drive folder with the video and the GitHub link, shared as "Anyone with the link can view", checked signed out
+- [ ] Frank: send the Drive folder link to KIC
 
 ## Likely interview questions
 

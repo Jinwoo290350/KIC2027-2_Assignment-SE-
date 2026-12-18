@@ -108,8 +108,7 @@ Saving recalculates on the server, so totals sent by a client are never stored. 
 
 ## AI usage log
 
-<!-- TODO before submitting: check every line is true for you, and replace the last one. -->
 - **Tool:** Claude, for the UI design, scaffolding, backend and frontend code, tests and this README.
 - **AI mistake, validation:** FastAPI's defaults accepted `"100"`, `true` and `Infinity`, and `NaN` crashed the error response with a 500. Fixed with strict types and a custom 400 handler, covered by tests.
 - **AI mistake, UI:** the plan-name box collapsed on phones, and extreme totals overflowed the headline. Both were found by checking screenshots.
-- **Fixed manually by me:** [WRITE WHAT YOU CHANGED YOURSELF]
+- **Fixed manually by me:** rejected the AI's full-width staircase chart because it had no value axis and read as decoration, and redirected it to a line chart with a real value axis, based on what established calculators show.
