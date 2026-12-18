@@ -7,5 +7,6 @@
   "functions": {
     "api/index.py": { "includeFiles": "backend/app/**" }
   },
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }],
+  "crons": [{ "path": "/api/plans", "schedule": "0 3 * * *" }]
 }

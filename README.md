@@ -104,6 +104,7 @@ The live app runs on **Vercel** (Hobby) with **Supabase** Postgres (Free). Local
 | Frontend | Vercel CDN | `vercel.json` builds `frontend/` and serves `frontend/dist` |
 | API | one Vercel Python function | `/api/*` is rewritten to `api/index.py`, which imports the same FastAPI app |
 | Database | Supabase Postgres, Singapore | used when the `DATABASE_URL` environment variable is set |
+| Keep-alive | Vercel Cron, daily | calls `GET /api/plans`, because Supabase pauses a free project after about a week without database activity |
 
 Why not SQLite in production: a serverless function has no disk that survives between requests, so saved plans would disappear. `database.py` picks Postgres when `DATABASE_URL` is set; `repository.py` keeps one set of SQL for both, because the only difference (`:name` versus `%(name)s` placeholders) is translated in one place. The table has row level security on with no policies, so Supabase's public REST API cannot read it; the app connects as the database owner.
 
