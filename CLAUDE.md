@@ -38,9 +38,10 @@ backend/app/
   calculator.py   pure maths; no HTTP, no DB
   schemas.py      Pydantic request rules and response shapes
   repository.py   all SQL
-  database.py     connection per request, table creation
+  database.py     connection per request, table creation; SQLite, or Postgres when DATABASE_URL is set
   routes.py       the 5 endpoints
   main.py         app setup; every error becomes one JSON shape
+api/index.py      Vercel entrypoint; vercel.json and root requirements.txt are for the deployment
 frontend/src/
   App.tsx         all state and API calls
   api.ts          fetch wrapper, ApiError, Thai error messages
@@ -71,6 +72,6 @@ frontend/src/
 
 ## Scope
 
-No login, Docker, ORM, state library, UI kit or chart library. None is required and each one is more to explain. Ask Frank before adding a dependency or a feature outside `docs/ASSIGNMENT.md`.
+Deployed on Vercel + Supabase free tiers (Frank's request). The connection string lives only in Vercel's `DATABASE_URL`. No login, Docker, ORM, state library, UI kit or chart library. None is required and each one is more to explain. Ask Frank before adding a dependency or a feature outside `docs/ASSIGNMENT.md`.
 
 Never commit `.env` files, credentials or `*.db`.

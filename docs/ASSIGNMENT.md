@@ -40,7 +40,8 @@ Summary of the KIC Software Engineer round 2 brief (DCA Planner & Saver). The or
 6. Where does the ±2% range come from, and what does it not tell you?
 7. Why validate twice?
 8. What did the AI get wrong, and how did you notice?
+9. Why SQLite locally but Postgres when deployed, and how does the same SQL run on both?
 
 ## Not asked for, so not built
 
-Login, deployment, editing a plan, and inflation-adjusted value. Inflation is the most useful extra for long plans but needs another input.
+Login, editing a plan, and inflation-adjusted value. (Deployment was not asked for either; Frank asked for it later, so it is on Vercel + Supabase free tiers.) Inflation is the most useful extra for long plans but needs another input.

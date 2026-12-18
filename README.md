@@ -4,6 +4,10 @@ Plan a Dollar-Cost Averaging investment, see how it compounds year by year, and 
 
 ![DCA Planner](docs/screenshots/desktop.png)
 
+**Live demo:** _(added after the first Vercel deployment)_
+
+![System architecture](docs/architecture.png)
+
 ## Run locally
 
 Requirements: Python 3.11+ and Node.js 22.12+ (or 20.19+). No `.env` file, account or database server is needed.
@@ -91,16 +95,34 @@ curl -i -X POST http://127.0.0.1:8000/api/calculate \
 - `range` repeats the calculation at 2 percentage points below and above the expected return (never below 0%). These are what-if cases, not a probability forecast.
 - The return is constant. Fees, tax and inflation are not included.
 
+## Deployment (free tiers)
+
+The live app runs on **Vercel** (Hobby) with **Supabase** Postgres (Free). Locally nothing changes: SQLite, no account, no `.env`.
+
+| Piece | Where | How |
+|---|---|---|
+| Frontend | Vercel CDN | `vercel.json` builds `frontend/` and serves `frontend/dist` |
+| API | one Vercel Python function | `/api/*` is rewritten to `api/index.py`, which imports the same FastAPI app |
+| Database | Supabase Postgres, Singapore | used when the `DATABASE_URL` environment variable is set |
+
+Why not SQLite in production: a serverless function has no disk that survives between requests, so saved plans would disappear. `database.py` picks Postgres when `DATABASE_URL` is set; `repository.py` keeps one set of SQL for both, because the only difference (`:name` versus `%(name)s` placeholders) is translated in one place. The table has row level security on with no policies, so Supabase's public REST API cannot read it; the app connects as the database owner.
+
+`requirements.txt` at the root is what Vercel installs for the function. `backend/requirements.txt` is for local runs and tests.
+
+To deploy your own copy: create a Supabase project, copy its **Transaction pooler** connection string, import this repository on vercel.com, add `DATABASE_URL` as an environment variable, and deploy. The connection string is never committed.
+
 ## Tech stack and why
 
 - **FastAPI + Pydantic**: validation rules sit next to the types, and `/docs` comes for free.
 - **SQLite (standard library `sqlite3`)**: data survives restarts and reviewers have nothing to set up. One table does not need an ORM.
+- **Postgres on Supabase, only when deployed**: free, and it keeps data between serverless requests. Plain SQL through `psycopg`, still no ORM.
 - **React + TypeScript + Vite**: typed API responses, and the dev proxy avoids CORS configuration.
 - **Hand-written SVG chart**: two lines and a band with a tooltip, in one component, so there is no chart library to load or learn.
 
 ```text
 backend/app/    calculator.py (maths) · schemas.py (validation) · repository.py (SQL)
-                database.py · routes.py · main.py (setup, error handling)
+                database.py (SQLite or Postgres) · routes.py · main.py (setup, error handling)
+api/index.py    Vercel entrypoint for the same FastAPI app
 frontend/src/   api.ts · validation.ts · App.tsx (state) · components/
 ```
 

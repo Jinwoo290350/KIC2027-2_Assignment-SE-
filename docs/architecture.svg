@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" width="1600" height="960" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#08291f"/>
+    </marker>
+    <style>
+      .title { font-size: 34px; font-weight: 700; fill: #08291f; }
+      .sub { font-size: 18px; fill: #4a6259; }
+      .group { fill: #f4f8f6; stroke: #0c4f3d; stroke-width: 2; }
+      .group-label { font-size: 22px; font-weight: 700; fill: #0c4f3d; }
+      .box { fill: #ffffff; stroke: #9db8ad; stroke-width: 1.5; }
+      .key { fill: #ffffff; stroke: #0c4f3d; stroke-width: 2.5; }
+      .name { font-size: 19px; font-weight: 700; fill: #08291f; }
+      .note { font-size: 15px; fill: #4a6259; }
+      .line { stroke: #08291f; stroke-width: 2; fill: none; }
+      .dash { stroke-dasharray: 7 6; }
+      .label { font-size: 15px; fill: #08291f; }
+      .db { fill: #ffffff; stroke: #4a63d9; stroke-width: 2.5; }
+      .host { fill: #0c4f3d; }
+      .host-text { font-size: 17px; fill: #ffffff; }
+      .host-title { font-size: 18px; font-weight: 700; fill: #f6b93b; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="960" fill="#ffffff"/>
+  <text x="40" y="58" class="title">DCA Planner: system architecture</text>
+  <text x="40" y="90" class="sub">All money maths runs on the server. The browser formats numbers and validates first; the server validates again and has the final say.</text>
+
+  <!-- Browser -->
+  <rect x="40" y="130" width="360" height="560" rx="14" class="group"/>
+  <text x="64" y="170" class="group-label">Browser</text>
+  <text x="64" y="194" class="note">React + TypeScript, built with Vite</text>
+
+  <rect x="64" y="214" width="312" height="62" rx="8" class="box"/>
+  <text x="80" y="241" class="name">App.tsx</text>
+  <text x="80" y="263" class="note">all state and API calls</text>
+
+  <rect x="64" y="290" width="312" height="132" rx="8" class="box"/>
+  <text x="80" y="317" class="name">components/</text>
+  <text x="80" y="341" class="note">CalculatorForm · Summary</text>
+  <text x="80" y="363" class="note">GrowthChart (hand-drawn SVG)</text>
+  <text x="80" y="385" class="note">YearlyTable · SavedPlans</text>
+  <text x="80" y="407" class="note">format.ts: baht() and short()</text>
+
+  <rect x="64" y="436" width="312" height="62" rx="8" class="box"/>
+  <text x="80" y="463" class="name">validation.ts</text>
+  <text x="80" y="485" class="note">first check, message under each field</text>
+
+  <rect x="64" y="512" width="312" height="62" rx="8" class="key"/>
+  <text x="80" y="539" class="name">api.ts</text>
+  <text x="80" y="561" class="note">fetch /api/*, Thai error messages</text>
+
+  <text x="64" y="612" class="note">types.ts mirrors schemas.py</text>
+  <text x="64" y="636" class="note">No UI kit, chart library or state library</text>
+
+  <!-- Backend -->
+  <rect x="500" y="130" width="620" height="560" rx="14" class="group"/>
+  <text x="524" y="170" class="group-label">Backend</text>
+  <text x="524" y="194" class="note">FastAPI + Pydantic, Python</text>
+
+  <rect x="524" y="214" width="572" height="62" rx="8" class="key"/>
+  <text x="540" y="241" class="name">main.py</text>
+  <text x="540" y="263" class="note">app setup · every error becomes {"error": …} · invalid input → 400, not 422</text>
+
+  <rect x="524" y="290" width="572" height="62" rx="8" class="box"/>
+  <text x="540" y="317" class="name">routes.py</text>
+  <text x="540" y="339" class="note">5 endpoints: calculate · create, list, get, delete plans</text>
+
+  <rect x="524" y="366" width="572" height="62" rx="8" class="box"/>
+  <text x="540" y="393" class="name">schemas.py</text>
+  <text x="540" y="415" class="note">strict types, no NaN/Infinity, extra fields rejected</text>
+
+  <rect x="524" y="452" width="270" height="106" rx="8" class="box"/>
+  <text x="540" y="479" class="name">calculator.py</text>
+  <text x="540" y="503" class="note">pure maths, no HTTP or DB</text>
+  <text x="540" y="525" class="note">monthly = (1 + r)^(1/12) − 1</text>
+  <text x="540" y="547" class="note">range = ±2 points, on read</text>
+
+  <rect x="826" y="452" width="270" height="106" rx="8" class="box"/>
+  <text x="842" y="479" class="name">repository.py</text>
+  <text x="842" y="503" class="note">all SQL, values bound</text>
+  <text x="842" y="525" class="note">with :name, never</text>
+  <text x="842" y="547" class="note">formatted in</text>
+
+  <rect x="826" y="582" width="270" height="86" rx="8" class="key"/>
+  <text x="842" y="609" class="name">database.py</text>
+  <text x="842" y="633" class="note">one connection per request</text>
+  <text x="842" y="655" class="note">Postgres if DATABASE_URL set</text>
+
+  <!-- Data -->
+  <text x="1220" y="170" class="group-label">Data</text>
+  <text x="1220" y="194" class="note">one table: plans</text>
+
+  <g>
+    <path d="M1220,250 a150,22 0 0,0 300,0 v96 a150,22 0 0,1 -300,0 z" class="db"/>
+    <ellipse cx="1370" cy="250" rx="150" ry="22" class="db"/>
+    <text x="1370" y="305" text-anchor="middle" class="name">SQLite file</text>
+    <text x="1370" y="329" text-anchor="middle" class="note">backend/dca.db · local run</text>
+  </g>
+  <g>
+    <path d="M1220,450 a150,22 0 0,0 300,0 v96 a150,22 0 0,1 -300,0 z" class="db"/>
+    <ellipse cx="1370" cy="450" rx="150" ry="22" class="db"/>
+    <text x="1370" y="505" text-anchor="middle" class="name">Supabase Postgres</text>
+    <text x="1370" y="529" text-anchor="middle" class="note">Singapore · deployed app</text>
+  </g>
+  <text x="1220" y="612" class="note">yearly_breakdown is stored as JSON;</text>
+  <text x="1220" y="636" class="note">range is computed on read, never stored</text>
+
+  <!-- Arrows -->
+  <path d="M376,543 H440 V245 H520" class="line" marker-end="url(#arrow)"/>
+  <text x="0" y="0" class="label" text-anchor="middle" transform="translate(432,400) rotate(-90)">JSON over HTTP, /api/*</text>
+
+  <path d="M810,276 V286" class="line" marker-end="url(#arrow)"/>
+  <path d="M810,352 V362" class="line" marker-end="url(#arrow)"/>
+  <path d="M659,428 V448" class="line" marker-end="url(#arrow)"/>
+  <path d="M961,428 V448" class="line" marker-end="url(#arrow)"/>
+  <path d="M961,558 V578" class="line" marker-end="url(#arrow)"/>
+
+  <path d="M1096,612 H1160 V300 H1216" class="line dash" marker-end="url(#arrow)"/>
+  <text x="1188" y="290" class="label" text-anchor="middle">default</text>
+  <path d="M1096,642 H1180 V500 H1216" class="line" marker-end="url(#arrow)"/>
+  <text x="0" y="0" class="label" text-anchor="middle" transform="translate(1198,571) rotate(-90)">DATABASE_URL</text>
+
+  <!-- Hosting -->
+  <rect x="40" y="730" width="740" height="190" rx="14" class="host"/>
+  <text x="64" y="770" class="host-title">Run locally</text>
+  <text x="64" y="806" class="host-text">Vite dev server http://localhost:5173 serves the page</text>
+  <text x="64" y="836" class="host-text">and proxies /api to uvicorn on :8000, so no CORS setup.</text>
+  <text x="64" y="866" class="host-text">Database: SQLite file, created on first start.</text>
+  <text x="64" y="896" class="host-text">Nothing to sign up for and no .env file.</text>
+
+  <rect x="820" y="730" width="740" height="190" rx="14" class="host"/>
+  <text x="844" y="770" class="host-title">Deployed (free tiers)</text>
+  <text x="844" y="806" class="host-text">Vercel CDN serves frontend/dist. /api/* is rewritten to one</text>
+  <text x="844" y="836" class="host-text">Python function, api/index.py, which loads the same FastAPI app.</text>
+  <text x="844" y="866" class="host-text">Database: Supabase Postgres. The connection string lives</text>
+  <text x="844" y="896" class="host-text">only in Vercel's DATABASE_URL setting, never in git.</text>
+</svg>
