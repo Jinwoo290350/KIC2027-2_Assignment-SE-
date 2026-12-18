@@ -4,7 +4,7 @@ Plan a Dollar-Cost Averaging investment, see how it compounds year by year, and 
 
 ![DCA Planner](docs/screenshots/desktop.png)
 
-**Live demo:** _(added after the first Vercel deployment)_
+**Live demo:** https://kic-dca-planner.vercel.app
 
 ![System architecture](docs/architecture.png)
 
@@ -103,14 +103,14 @@ The live app runs on **Vercel** (Hobby) with **Supabase** Postgres (Free). Local
 |---|---|---|
 | Frontend | Vercel CDN | `vercel.json` builds `frontend/` and serves `frontend/dist` |
 | API | one Vercel Python function | `/api/*` is rewritten to `api/index.py`, which imports the same FastAPI app |
-| Database | Supabase Postgres, Singapore | used when the `DATABASE_URL` environment variable is set |
+| Database | Supabase Postgres, Singapore | used when `DATABASE_URL` or `POSTGRES_URL` is set; the Supabase integration for Vercel sets `POSTGRES_URL` |
 | Keep-alive | Vercel Cron, daily | calls `GET /api/plans`, because Supabase pauses a free project after about a week without database activity |
 
 Why not SQLite in production: a serverless function has no disk that survives between requests, so saved plans would disappear. `database.py` picks Postgres when `DATABASE_URL` is set; `repository.py` keeps one set of SQL for both, because the only difference (`:name` versus `%(name)s` placeholders) is translated in one place. The table has row level security on with no policies, so Supabase's public REST API cannot read it; the app connects as the database owner.
 
 `requirements.txt` at the root is what Vercel installs for the function. `backend/requirements.txt` is for local runs and tests.
 
-To deploy your own copy: create a Supabase project, copy its **Transaction pooler** connection string, import this repository on vercel.com, add `DATABASE_URL` as an environment variable, and deploy. The connection string is never committed.
+To deploy your own copy: import this repository on vercel.com (preset **Other**), connect a Supabase project to it through Supabase's Vercel integration (it sets `POSTGRES_URL`), and redeploy. You can instead set `DATABASE_URL` to the **Transaction pooler** connection string yourself. The connection string is never committed.
 
 ## Tech stack and why
 
