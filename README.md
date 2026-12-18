@@ -45,7 +45,7 @@ cd frontend && npm run build         # type check + production build
 | Method | Path | Purpose | Success | Errors |
 |---|---|---|---|---|
 | POST | `/api/calculate` | Calculate without saving | 200 | 400 |
-| POST | `/api/plans` | Calculate and save a named plan | 201 | 400 |
+| POST | `/api/plans` | Calculate and save a named plan | 201 | 400, 409 when 1,000 plans are stored |
 | GET | `/api/plans` | List saved plans, newest first | 200 | |
 | GET | `/api/plans/{id}` | One plan with its yearly breakdown | 200 | 400, 404 |
 | DELETE | `/api/plans/{id}` | Delete a plan | 204 | 400, 404 |
@@ -114,7 +114,7 @@ To deploy your own copy: import this repository on vercel.com (preset **Other**)
 
 ## Security
 
-No login is in scope, so anyone with the link can save, open and delete plans. Within that:
+The brief says no login is required, so anyone with the link can save, open and delete any plan. Within that:
 
 | Threat | What stops it |
 |---|---|
@@ -124,6 +124,7 @@ No login is in scope, so anyone with the link can save, open and delete plans. W
 | XSS | React escapes all text; the CSP allows scripts, styles, fonts and requests from this site only |
 | Clickjacking (framing the delete button) | `frame-ancestors 'none'` and `X-Frame-Options: DENY` |
 | Cross-site requests | no CORS headers, so other sites cannot call `DELETE`; a form or `text/plain` post gets 400 because the API only accepts JSON |
+| A script filling the free database | saving stops at 1,000 plans with 409 and a Thai message; deleting a plan makes room |
 | Database reached through Supabase's public Data API | RLS on, no policies, and `anon` / `authenticated` have no grants on `plans` |
 | Secrets | the connection string lives only in Vercel's environment; `.env` and `*.db` are git-ignored; nothing secret is in the frontend bundle |
 
@@ -158,4 +159,5 @@ Saving recalculates on the server, so totals sent by a client are never stored. 
 - **Tool:** Claude, for the UI design, scaffolding, backend and frontend code, tests and this README.
 - **AI mistake, validation:** FastAPI's defaults accepted `"100"`, `true` and `Infinity`, and `NaN` crashed the error response with a 500. Fixed with strict types and a custom 400 handler, covered by tests.
 - **AI mistake, UI:** the plan-name box collapsed on phones, and extreme totals overflowed the headline. Both were found by checking screenshots.
+- **AI mistake, deployment:** left the API in Vercel's default US region while the database was in Singapore (2.2 s per request), and missed Supabase's default table grants to its public roles. Both were found by measuring and probing the live site.
 - **Fixed manually by me:** rejected the AI's full-width staircase chart because it had no value axis and read as decoration, and redirected it to a line chart with a real value axis, based on what established calculators show.

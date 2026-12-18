@@ -39,6 +39,7 @@ export function describeError(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 400) return 'ข้อมูลไม่ถูกต้อง ตรวจช่องที่กรอกแล้วลองใหม่';
     if (error.status === 404) return 'ไม่พบแผนนี้ อาจถูกลบไปแล้ว';
+    if (error.status === 409) return 'ที่เก็บแผนเต็มแล้ว (1,000 แผน) ลบแผนที่ไม่ใช้ก่อนแล้วลองใหม่';
   }
   return 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ข้อมูลที่กรอกยังอยู่ ลองใหม่อีกครั้ง';
 }

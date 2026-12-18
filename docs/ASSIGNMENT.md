@@ -41,7 +41,9 @@ Summary of the KIC Software Engineer round 2 brief (DCA Planner & Saver). The or
 7. Why validate twice?
 8. What did the AI get wrong, and how did you notice?
 9. Why SQLite locally but Postgres when deployed, and how does the same SQL run on both?
+10. Without login, what can an attacker still do, and what limits it? (README, Security)
+11. Why did moving the function to Singapore make requests about 9 times faster?
 
 ## Not asked for, so not built
 
-Login, editing a plan, and inflation-adjusted value. (Deployment was not asked for either; Frank asked for it later, so it is on Vercel + Supabase free tiers.) Inflation is the most useful extra for long plans but needs another input.
+Login (the PDF says "No Login Required"; instead, saving stops at 1,000 plans so the free database cannot be filled), editing a plan, and inflation-adjusted value. (Deployment was not asked for either; Frank asked for it later, so it is on Vercel + Supabase free tiers.) Inflation is the most useful extra for long plans but needs another input.

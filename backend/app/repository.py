@@ -44,6 +44,10 @@ def create_plan(db: Db, plan: PlanCreate, result: DcaResult) -> int:
     return row["id"]
 
 
+def count_plans(db: Db) -> int:
+    return db.execute("SELECT COUNT(*) AS n FROM plans").fetchone()["n"]
+
+
 def list_plans(db: Db) -> list[dict[str, Any]]:
     rows = db.execute(f"SELECT {SUMMARY_COLUMNS} FROM plans ORDER BY id DESC").fetchall()
     return [dict(row) for row in rows]

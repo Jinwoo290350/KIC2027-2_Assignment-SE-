@@ -95,6 +95,20 @@ def test_plan_lifecycle(client):
     assert client.delete(f"/api/plans/{plan['id']}").status_code == 404
 
 
+def test_saving_stops_at_the_plan_limit(client, monkeypatch):
+    monkeypatch.setattr("app.routes.MAX_PLANS", 2)
+    for name in ("a", "b"):
+        assert client.post("/api/plans", json={**VALID, "name": name}).status_code == 201
+    full = client.post("/api/plans", json={**VALID, "name": "c"})
+    assert full.status_code == 409
+    assert full.json() == {"error": {"message": "Plan limit reached", "fields": {}}}
+
+    # Deleting one makes room again.
+    first = client.get("/api/plans").json()[0]["id"]
+    client.delete(f"/api/plans/{first}")
+    assert client.post("/api/plans", json={**VALID, "name": "c"}).status_code == 201
+
+
 def test_plans_survive_restart(client):
     client.post("/api/plans", json={**VALID, "name": "keep me"})
     with TestClient(app) as restarted:
